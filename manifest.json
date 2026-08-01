@@ -1,0 +1,64 @@
+{
+    "manifest_version": 3,
+    "name": "Explorador Compra Ágil Bridge",
+    "version": "1.0.2",
+    "description": "Integra Explorador Compra Ágil con Mercado Público para facilitar el flujo de cotización.",
+
+    "permissions": [
+        "activeTab",
+        "scripting",
+        "sidePanel",
+        "storage"
+    ],
+
+    "host_permissions": [
+        "https://www.mercadopublico.cl/*",
+        "https://compra-agil.mercadopublico.cl/*",
+        "https://servicios-compra-agil.mercadopublico.cl/*"
+    ],
+
+    "action": {
+        "default_title": "Cotizador V&S"
+    },
+
+    "side_panel": {
+        "default_path": "sidepanel.html"
+    },
+
+    "background": {
+        "service_worker": "background.js"
+    },
+
+    "content_scripts": [
+        {
+            "matches": [
+                "https://compra-agil.mercadopublico.cl/*"
+            ],
+            "js": [
+                "token_interceptor.js"
+            ],
+            "run_at": "document_start",
+            "world": "MAIN"
+        },
+        {
+            "matches": [
+                "https://compra-agil.mercadopublico.cl/*"
+            ],
+            "js": [
+                "content.js"
+            ],
+            "all_frames": true
+        },
+        {
+            "matches": [
+                "http://localhost/*",
+                "http://127.0.0.1/*",
+                "https://explorador-compra-agil-bridge.streamlit.app/*"
+            ],
+            "js": [
+                "streamlit_bridge.js"
+            ],
+            "run_at": "document_idle"
+        }
+    ]
+}

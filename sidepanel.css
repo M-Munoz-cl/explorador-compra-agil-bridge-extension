@@ -1,0 +1,53 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+}
+
+.contenedor {
+    width: 280px;
+    padding: 20px;
+}
+
+h1 {
+    font-size: 20px;
+    margin-top: 0;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.item{
+    border:1px solid #ddd;
+    border-radius:8px;
+    padding:12px;
+    margin-bottom:16px;
+    background:#fff;
+}
+
+.item strong{
+    display:block;
+    font-size:15px;
+    margin-bottom:6px;
+}
+
+.item p{
+    margin:4px 0;
+}
+
+.item label{
+    display:block;
+    margin-top:10px;
+    margin-bottom:4px;
+    font-weight:600;
+}
+
+.item input{
+    width:100%;
+    box-sizing:border-box;
+    padding:6px;
+}
