@@ -191,6 +191,17 @@ botonLeerCompra.addEventListener("click", async () => {
     rutOrganismoActual = compra.result.rutOrganismo;
     regionCompraActual = compra.result.region;
 
+    const claveBorrador =
+        `borrador_${codigoCompraActual}`;
+
+    const almacenamientoBorrador =
+        await chrome.storage.local.get(
+            claveBorrador
+        );
+
+    const borrador =
+        almacenamientoBorrador[claveBorrador] || {};
+
     console.log("Código Compra Ágil:", codigoCompraActual);
 
     resultado.innerHTML = `
@@ -214,6 +225,8 @@ botonLeerCompra.addEventListener("click", async () => {
                 <input
                     type="text"
                     class="producto-ofertado"
+                    data-index="${indice}"
+                    value="${borrador[indice] || ""}"
                     placeholder="Ej: Frigobar Midea 93L">
 
                 <label>Valor unitario</label>
@@ -230,6 +243,24 @@ botonLeerCompra.addEventListener("click", async () => {
     });
 
     const inputsValor = resultado.querySelectorAll(".valor-unitario");
+
+    const inputsProducto = resultado.querySelectorAll(".producto-ofertado");
+
+        inputsProducto.forEach(input => {
+
+        input.addEventListener("input", async () => {
+
+            const indice = input.dataset.index;
+
+            borrador[indice] = input.value;
+
+            await chrome.storage.local.set({
+                [claveBorrador]: borrador
+            });
+
+        });
+
+    });
 
     inputsValor.forEach(inputPopup => {
 
