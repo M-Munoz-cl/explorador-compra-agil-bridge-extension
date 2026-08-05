@@ -329,7 +329,7 @@ botonLeerCompra.addEventListener("click", async () => {
 });
 
 
-btnGenerarPdf.addEventListener("click", () => {
+btnGenerarPdf.addEventListener("click", async () => {
 
     const items = document.querySelectorAll(".item");
 
@@ -625,8 +625,158 @@ btnGenerarPdf.addEventListener("click", () => {
         yObs + 15
     );
 
-    doc.save(`Cotizacion_${codigoCompraActual}.pdf`);
+    //doc.save(`Cotizacion_${codigoCompraActual}.pdf`);
 
+
+    const nombreArchivo =
+        `Cotizacion_${codigoCompraActual}.pdf`;
+
+    const pdfBlob =
+        doc.output("blob");
+
+    const urlPdf =
+        URL.createObjectURL(pdfBlob);
+
+    window.open(
+        urlPdf,
+        "_blank"
+    );
+
+    const tab = await obtenerPestanaCompraAgil();
+
+    if (!tab?.id) {
+        alert(
+            "No se encontró la pestaña de Compra Ágil."
+        );
+
+        doc.save(nombreArchivo);
+        return;
+    }
+
+    const pdfBase64 =
+        await new Promise(resolve => {
+
+            const lector =
+                new FileReader();
+
+            lector.onloadend = () =>
+                resolve(
+                    lector.result.split(",")[1]
+                );
+
+            lector.readAsDataURL(pdfBlob);
+
+        });
+
+    try {
+        const resultados =
+            await chrome.scripting.executeScript({
+                target: {
+                    tabId: tab.id
+                },
+
+                world: "MAIN",
+
+                args: [
+                    nombreArchivo,
+                    pdfBase64
+                ],
+
+                func: (
+                    nombrePdf,
+                    contenidoBase64
+                ) => {
+                    const inputArchivo =
+                        document.querySelector(
+                            'input[type="file"]'
+                        );
+
+                    if (!inputArchivo) {
+                        throw new Error(
+                            "No se encontró el selector de archivos."
+                        );
+                    }
+
+                    const binario =
+                        atob(contenidoBase64);
+
+                    const bytes =
+                        new Uint8Array(
+                            binario.length
+                        );
+
+                    for (
+                        let indice = 0;
+                        indice < binario.length;
+                        indice++
+                    ) {
+                        bytes[indice] =
+                            binario.charCodeAt(indice);
+                    }
+
+                    const archivo = new File(
+                        [bytes],
+                        nombrePdf,
+                        {
+                            type: "application/pdf"
+                        }
+                    );
+
+                    const transferencia =
+                        new DataTransfer();
+
+                    transferencia.items.add(
+                        archivo
+                    );
+
+                    inputArchivo.files =
+                        transferencia.files;
+
+                    inputArchivo.dispatchEvent(
+                        new Event(
+                            "change",
+                            {
+                                bubbles: true
+                            }
+                        )
+                    );
+
+                    return {
+                        ejecutado: true,
+                        nombreArchivo:
+                            archivo.name
+                    };
+                }
+            });
+
+        const resultadoSubida =
+            resultados[0]?.result;
+
+        if (!resultadoSubida?.ejecutado) {
+            throw new Error(
+                "El portal no recibió el archivo."
+            );
+        }
+
+        console.log(
+            "[V&S] PDF enviado al selector oficial:",
+            resultadoSubida
+        );
+
+    } catch (error) {
+        console.error(
+            "[V&S] Error al enviar el PDF:",
+            error
+        );
+
+        alert(
+            "No se pudo cargar automáticamente el PDF. " +
+            "Se descargará como respaldo.\n\n" +
+            error.message
+        );
+
+        doc.save(nombreArchivo);
+    }
 });
 
 let codigoCompraDetectada = null;
